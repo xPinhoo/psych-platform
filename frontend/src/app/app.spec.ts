@@ -1,19 +1,36 @@
 import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
+import { fakeJwt } from '../testing/fake-jwt';
 import { App } from './app';
 
 describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  function render() {
+    TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([])],
-    }).compileComponents();
+      providers: [provideRouter([]), provideHttpClient()],
+    });
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  beforeEach(() => localStorage.clear());
+
+  it('renders the brand in the header', () => {
+    expect(render().querySelector('.brand')?.textContent).toContain('Psych Platform');
   });
 
-  it('renders the brand in the header', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.brand')?.textContent).toContain('Psych Platform');
+  it('shows a "Log in" link when logged out', () => {
+    expect(render().querySelector('.user-nav')?.textContent).toContain('Log in');
+  });
+
+  it('shows the user email and "Log out" when logged in', () => {
+    localStorage.setItem('psych.accessToken', fakeJwt({ email: 'ana@clinic.test' }));
+
+    const nav = render().querySelector('.user-nav')?.textContent;
+
+    expect(nav).toContain('ana@clinic.test');
+    expect(nav).toContain('Log out');
   });
 });

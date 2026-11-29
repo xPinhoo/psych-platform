@@ -1,6 +1,8 @@
 .topbar {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   padding: 0 24px;
   height: 56px;
   background: #2f4858;
@@ -11,6 +13,31 @@
   font-weight: 600;
   font-size: 1.1rem;
   text-decoration: none;
+}
+
+.user-nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  a {
+    color: #fff;
+  }
+}
+
+.user-email {
+  text-decoration: none;
+  opacity: 0.9;
+}
+
+.link-button {
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 6px;
+  padding: 4px 10px;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
 }
 
 .content {

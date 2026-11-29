@@ -62,20 +62,20 @@ Acceptance criteria:
 - [x] A `patient` table (V4) holds patient details; `app_user.patient_id` links to it.
 - [x] Tests for success, validation error and duplicate email.
 
-## Story 2.4: Log in from the Angular app
+## Story 2.4: Log in from the Angular app, done
 
 **As a** user
 **I want** a login page that keeps me logged in while I use the app
 **So that** I don't have to deal with tokens.
 
 Acceptance criteria:
-- [ ] `/login` page with a reactive form (email, password), validation messages and a server error message.
-- [ ] An `AuthService` stores the token and exposes the current user as a **signal**.
-- [ ] A functional **HTTP interceptor** adds the `Authorization` header to `/api` calls.
-- [ ] A functional **route guard** sends logged-out users to `/login`.
-- [ ] A `401` response from the API logs the user out and sends them to `/login`.
-- [ ] The header shows the logged-in user's email and a "Log out" button.
-- [ ] Specs for the interceptor, the guard and the login component.
+- [x] `/login` page with a reactive form (email, password), validation messages and a server error message.
+- [x] An `AuthService` stores the token and exposes the current user as a **signal**.
+- [x] A functional **HTTP interceptor** adds the `Authorization` header to `/api` calls.
+- [x] A functional **route guard** sends logged-out users to `/login`.
+- [x] A `401` response from the API logs the user out and sends them to `/login`.
+- [x] The header shows the logged-in user's email and a "Log out" button.
+- [x] Specs for the interceptor, the guard and the login component.
 
 ## Story 2.5: Separate areas per role (frontend)
 
