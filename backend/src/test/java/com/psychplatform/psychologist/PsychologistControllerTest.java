@@ -10,13 +10,16 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.psychplatform.common.NotFoundException;
+import com.psychplatform.config.SecurityConfig;
 
 /** Web-layer slice test: only the controller + JSON/HTTP handling is loaded, the service is mocked. */
 @WebMvcTest(PsychologistController.class)
+@Import(SecurityConfig.class) // public endpoint: must work WITHOUT a token
 class PsychologistControllerTest {
 
     @Autowired

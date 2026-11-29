@@ -1,0 +1,81 @@
+<h1>Clinic administration</h1>
+
+<section>
+  <h2>Psychologists</h2>
+  @if (loadError()) {
+    <p class="error">Could not load the psychologists.</p>
+  } @else {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Specialty</th>
+          <th>Login</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of psychologists(); track p.id) {
+          <tr>
+            <td>{{ p.fullName }}</td>
+            <td>{{ p.specialty }}</td>
+            <td>
+              @if (p.email) {
+                {{ p.email }}
+              } @else {
+                <span class="muted">No login yet</span>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="3" class="muted">No psychologists yet.</td></tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>
+
+<section class="add-form">
+  <h2>Add psychologist</h2>
+
+  @if (created()) {
+    <p class="success" role="status">{{ created() }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="grid">
+      <div>
+        <label for="fullName">Full name</label>
+        <input id="fullName" formControlName="fullName" />
+        @if (errorFor('fullName'); as msg) { <p class="field-error">{{ msg }}</p> }
+      </div>
+      <div>
+        <label for="specialty">Specialty</label>
+        <input id="specialty" formControlName="specialty" />
+        @if (errorFor('specialty'); as msg) { <p class="field-error">{{ msg }}</p> }
+      </div>
+      <div class="full">
+        <label for="bio">Short bio (optional)</label>
+        <textarea id="bio" rows="3" formControlName="bio"></textarea>
+        @if (errorFor('bio'); as msg) { <p class="field-error">{{ msg }}</p> }
+      </div>
+      <div>
+        <label for="email">Login email</label>
+        <input id="email" type="email" formControlName="email" autocomplete="off" />
+        @if (errorFor('email'); as msg) { <p class="field-error">{{ msg }}</p> }
+      </div>
+      <div>
+        <label for="password">Initial password</label>
+        <input id="password" type="password" formControlName="password" autocomplete="new-password" />
+        @if (errorFor('password'); as msg) { <p class="field-error">{{ msg }}</p> }
+      </div>
+    </div>
+
+    @if (serverError()) {
+      <p class="field-error" role="alert">{{ serverError() }}</p>
+    }
+
+    <button type="submit" [disabled]="submitting()">
+      {{ submitting() ? 'Adding…' : 'Add psychologist' }}
+    </button>
+  </form>
+</section>

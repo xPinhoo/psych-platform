@@ -1,0 +1,22 @@
+/* Shared styles for the role area home pages. */
+h1 {
+  margin-bottom: 4px;
+}
+
+.muted {
+  color: #5b6b78;
+  margin-top: 0;
+}
+
+.placeholder {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px dashed #b8c2cc;
+  border-radius: 8px;
+  background: #f7f9fa;
+
+  h2 {
+    margin-top: 0;
+    font-size: 1.1rem;
+  }
+}

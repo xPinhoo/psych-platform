@@ -1,5 +1,15 @@
 <header class="topbar">
   <a routerLink="/" class="brand">Psych Platform</a>
+
+  <nav class="user-nav">
+    @if (auth.currentUser(); as user) {
+      <a [routerLink]="myArea()" class="user-email">{{ user.email }}</a>
+      <button type="button" class="link-button" (click)="logout()">Log out</button>
+    } @else {
+      <a routerLink="/register">Register</a>
+      <a routerLink="/login">Log in</a>
+    }
+  </nav>
 </header>
 
 <main class="content">

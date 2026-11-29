@@ -1,1 +1,16 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global base styles. Colours are set explicitly so the app doesn't depend on the browser's
+   default (which is dark in dark mode and made our dark text unreadable). */
+:root {
+  color-scheme: light;
+  --text: #1d2a33;
+  --bg: #ffffff;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+}
