@@ -34,10 +34,17 @@ cd backend && ./mvnw spring-boot:run # API on http://localhost:8080
 cd frontend && npm start             # UI on http://localhost:4200 (proxies /api to 8080)
 ```
 
+Dev login (seeded by Flyway V3, local only):
+
+| Email | Password | Role |
+|---|---|---|
+| ana@clinic.test | ana-dev-password | PSYCHOLOGIST |
+
 Useful URLs:
 
 - http://localhost:8080/api/v1/psychologists
 - http://localhost:8080/actuator/health
+- `POST /api/v1/auth/login` returns a JWT, then call `GET /api/v1/auth/me` with `Authorization: Bearer <token>`
 
 ## Tests
 

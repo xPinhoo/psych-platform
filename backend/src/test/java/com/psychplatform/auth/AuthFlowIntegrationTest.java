@@ -1,0 +1,52 @@
+package com.psychplatform.auth;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+
+import com.jayway.jsonpath.JsonPath;
+
+/**
+ * End-to-end through the real app: Flyway seed user → BCrypt check → real JWT → protected endpoint.
+ * Nothing is mocked, so this catches wiring mistakes that the slice tests can't.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+class AuthFlowIntegrationTest {
+
+    @Autowired
+    MockMvc mvc;
+
+    @Test
+    void seededPsychologistCanLogInAndCallMe() throws Exception {
+        String body = mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email": "ana@clinic.test", "password": "ana-dev-password"}
+                                """))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        String token = JsonPath.read(body, "$.accessToken");
+
+        mvc.perform(get("/api/v1/auth/me").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("ana@clinic.test"))
+                .andExpect(jsonPath("$.role").value("PSYCHOLOGIST"));
+    }
+
+    @Test
+    void tamperedTokenIsRejected() throws Exception {
+        mvc.perform(get("/api/v1/auth/me").header("Authorization", "Bearer not.a.valid-token"))
+                .andExpect(status().isUnauthorized());
+    }
+}

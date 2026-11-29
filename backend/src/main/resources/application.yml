@@ -21,3 +21,8 @@ management:
     health:
       probes:
         enabled: true
+
+# Access tokens. In any real environment set JWT_SECRET (32+ random bytes); the default is for local dev only.
+jwt:
+  secret: ${JWT_SECRET:local-dev-only-secret-change-me-please-32b}
+  ttl: 1h

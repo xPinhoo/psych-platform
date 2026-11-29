@@ -1,0 +1,99 @@
+# Milestone 2: Authentication and roles
+
+Goal: users log in with email and password, and the API and UI only show each role what it
+is allowed to see.
+
+## Design decisions (agreed before coding)
+
+| Topic | Decision | Why |
+|---|---|---|
+| Session model | Stateless **JWT** access token (signed with HMAC-SHA256), sent as `Authorization: Bearer <token>` | Standard for a REST API used by a separate frontend. No server-side session store to scale. |
+| Library | `spring-boot-starter-security` + `spring-boot-starter-oauth2-resource-server` (Nimbus `JwtEncoder` / `JwtDecoder`) | Built into Spring and used widely in real projects. No third-party JWT library needed. |
+| Passwords | BCrypt via `PasswordEncoder` | Slow hash with a salt. Never store or log plain passwords. |
+| Roles | `ADMIN`, `PSYCHOLOGIST`, `PATIENT`, stored on the user and put in the token as a `role` claim | Simple role-based access control (RBAC). Finer permissions can come later. |
+| Token lifetime | 1 hour, no refresh token yet | Keeps the scope small. Refresh tokens are a stretch goal. |
+| Secret | Read from the `JWT_SECRET` env var, with a dev-only default in `application.yml` | Secrets never go in git for real environments. |
+
+---
+
+## Story 2.1: Psychologist logs in (backend), done
+
+**As a** psychologist
+**I want to** log in with my email and password
+**So that** I can access my private area.
+
+Acceptance criteria:
+- [x] A Flyway migration `V3` creates an `app_user` table: `id`, `email` (unique, not null),
+      `password_hash`, `role`, `psychologist_id` (nullable FK to `psychologist`), `created_at`.
+- [x] A dev seed user exists for Ana Ribeiro with role `PSYCHOLOGIST` (BCrypt hash in the migration).
+- [x] `POST /api/v1/auth/login` with `{ "email", "password" }`:
+  - valid → `200` with `{ "accessToken": "...", "expiresAt": "..." }`
+  - wrong password or unknown email → `401` problem+json with the **same message** for both cases
+    (so the API doesn't reveal which emails exist)
+  - missing or blank fields → `400`
+- [x] `GET /api/v1/auth/me` with a valid token → `200` with `{ id, email, role }`; with no token → `401`.
+- [x] Public endpoints still work without a token: `GET /api/v1/psychologists/**`, `/actuator/health`.
+- [x] Tests: unit test for the login service (good password, bad password, unknown email) and
+      MockMvc tests for the two endpoints.
+
+## Story 2.2: Lock down the API by role
+
+**As the** clinic
+**I want** every non-public endpoint to require the right role
+**So that** patients can never reach psychologist-only data.
+
+Acceptance criteria:
+- [ ] Default rule: any request not explicitly public needs authentication.
+- [ ] Method security enabled (`@EnableMethodSecurity`), with `@PreAuthorize("hasRole('PSYCHOLOGIST')")`
+      used on at least one new placeholder endpoint, e.g. `GET /api/v1/psychologist/dashboard`.
+- [ ] A user with the wrong role gets `403`; a request without a token gets `401`. Both return problem+json.
+- [ ] MockMvc tests cover 200, 401 and 403 for that endpoint.
+
+## Story 2.3: New patient signs up
+
+**As a** new patient
+**I want to** create an account
+**So that** I can book my first appointment online.
+
+Acceptance criteria:
+- [ ] `POST /api/v1/auth/register` with `{ fullName, email, password }` creates a `PATIENT` user.
+- [ ] Validation: valid email format, password at least 10 characters → `400` with field errors otherwise.
+- [ ] Email already used → `409 Conflict`.
+- [ ] A `patient` table (V4) holds patient details; `app_user.patient_id` links to it.
+- [ ] Tests for success, validation error and duplicate email.
+
+## Story 2.4: Log in from the Angular app
+
+**As a** user
+**I want** a login page that keeps me logged in while I use the app
+**So that** I don't have to deal with tokens.
+
+Acceptance criteria:
+- [ ] `/login` page with a reactive form (email, password), validation messages and a server error message.
+- [ ] An `AuthService` stores the token and exposes the current user as a **signal**.
+- [ ] A functional **HTTP interceptor** adds the `Authorization` header to `/api` calls.
+- [ ] A functional **route guard** sends logged-out users to `/login`.
+- [ ] A `401` response from the API logs the user out and sends them to `/login`.
+- [ ] The header shows the logged-in user's email and a "Log out" button.
+- [ ] Specs for the interceptor, the guard and the login component.
+
+## Story 2.5: Separate areas per role (frontend)
+
+**As a** psychologist or patient
+**I want to** land on my own area after logging in
+**So that** I only see what's relevant to me.
+
+Acceptance criteria:
+- [ ] Routes `/psychologist/**` and `/patient/**`, each protected by a guard that checks the role.
+- [ ] After login, the user is redirected to the area for their role.
+- [ ] A user who opens the other role's URL is redirected to their own area.
+- [ ] A `/register` page for new patients (uses story 2.3).
+
+---
+
+## Stretch goals (optional)
+
+- Refresh tokens with rotation
+- Rate limiting on `/auth/login` to slow down brute-force attempts
+- Account lockout after N failed attempts
+- Swap H2 for **Testcontainers** in the backend tests now that Docker is installed
