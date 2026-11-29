@@ -1,0 +1,7 @@
+# Test profile: in-memory H2 in PostgreSQL mode, so tests run without Docker.
+# Later milestone: replace with Testcontainers (real Postgres + Mongo).
+spring:
+  datasource:
+    url: jdbc:h2:mem:psych;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password:

@@ -1,0 +1,21 @@
+<h1>Our team</h1>
+
+@if (loading()) {
+  <p>Loading…</p>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else {
+  <ul class="cards">
+    @for (p of psychologists(); track p.id) {
+      <li class="card">
+        <h2>{{ p.fullName }}</h2>
+        <p class="specialty">{{ p.specialty }}</p>
+        @if (p.bio) {
+          <p>{{ p.bio }}</p>
+        }
+      </li>
+    } @empty {
+      <li>No psychologists yet.</li>
+    }
+  </ul>
+}
