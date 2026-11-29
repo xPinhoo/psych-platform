@@ -1,7 +1,11 @@
 package com.psychplatform.common;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
@@ -14,6 +18,7 @@ import com.psychplatform.auth.InvalidCredentialsException;
  *
  * Extending ResponseEntityExceptionHandler gives the same format for Spring's own
  * errors too, e.g. a 400 when @Valid fails or the JSON body can't be parsed.
+ * Security errors arrive here via SecurityConfig's entry point / access-denied handler.
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
@@ -26,5 +31,23 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(InvalidCredentialsException.class)
     public ProblemDetail handleInvalidCredentials(InvalidCredentialsException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
+    }
+
+    /** No token, or an expired/tampered one. */
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ProblemDetail> handleAuthentication(AuthenticationException ex) {
+        var problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.UNAUTHORIZED, "A valid access token is required");
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                // RFC 6750: tells the client which auth scheme to use.
+                .header(HttpHeaders.WWW_AUTHENTICATE, "Bearer")
+                .body(problem);
+    }
+
+    /** Valid token, wrong role. Also covers @PreAuthorize failures inside controllers. */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ProblemDetail handleAccessDenied(AccessDeniedException ex) {
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.FORBIDDEN, "You don't have permission to access this resource");
     }
 }

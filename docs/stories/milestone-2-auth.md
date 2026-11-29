@@ -36,18 +36,18 @@ Acceptance criteria:
 - [x] Tests: unit test for the login service (good password, bad password, unknown email) and
       MockMvc tests for the two endpoints.
 
-## Story 2.2: Lock down the API by role
+## Story 2.2: Lock down the API by role, done
 
 **As the** clinic
 **I want** every non-public endpoint to require the right role
 **So that** patients can never reach psychologist-only data.
 
 Acceptance criteria:
-- [ ] Default rule: any request not explicitly public needs authentication.
-- [ ] Method security enabled (`@EnableMethodSecurity`), with `@PreAuthorize("hasRole('PSYCHOLOGIST')")`
+- [x] Default rule: any request not explicitly public needs authentication.
+- [x] Method security enabled (`@EnableMethodSecurity`), with `@PreAuthorize("hasRole('PSYCHOLOGIST')")`
       used on at least one new placeholder endpoint, e.g. `GET /api/v1/psychologist/dashboard`.
-- [ ] A user with the wrong role gets `403`; a request without a token gets `401`. Both return problem+json.
-- [ ] MockMvc tests cover 200, 401 and 403 for that endpoint.
+- [x] A user with the wrong role gets `403`; a request without a token gets `401`. Both return problem+json.
+- [x] MockMvc tests cover 200, 401 and 403 for that endpoint.
 
 ## Story 2.3: New patient signs up
 

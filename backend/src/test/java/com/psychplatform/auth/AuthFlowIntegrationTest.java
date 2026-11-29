@@ -45,8 +45,26 @@ class AuthFlowIntegrationTest {
     }
 
     @Test
-    void tamperedTokenIsRejected() throws Exception {
+    void tamperedTokenIsRejectedWithProblemJson() throws Exception {
         mvc.perform(get("/api/v1/auth/me").header("Authorization", "Bearer not.a.valid-token"))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.detail").value("A valid access token is required"));
+    }
+
+    @Test
+    void realPsychologistTokenOpensTheDashboard() throws Exception {
+        mvc.perform(get("/api/v1/psychologist/dashboard").header("Authorization", "Bearer " + loginAsAna()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fullName").value("Ana Ribeiro"));
+    }
+
+    private String loginAsAna() throws Exception {
+        String body = mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email": "ana@clinic.test", "password": "ana-dev-password"}
+                                """))
+                .andReturn().getResponse().getContentAsString();
+        return JsonPath.read(body, "$.accessToken");
     }
 }
