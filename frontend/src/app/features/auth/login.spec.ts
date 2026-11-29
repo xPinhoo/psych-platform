@@ -55,22 +55,31 @@ describe('Login', () => {
     expect(errors.length).toBe(2);
   });
 
-  it('logs in and goes to the account page by default', () => {
+  it('sends a psychologist to the psychologist area by default', () => {
     const fixture = setup();
 
     fillAndSubmit(fixture, 'ana@clinic.test', 'ana-dev-password');
-    httpMock.expectOne('/api/v1/auth/login').flush({ accessToken: fakeJwt(), expiresAt: '' });
+    httpMock.expectOne('/api/v1/auth/login').flush({ accessToken: fakeJwt({ role: 'PSYCHOLOGIST' }), expiresAt: '' });
 
-    expect(navigateByUrl).toHaveBeenCalledWith('/account');
+    expect(navigateByUrl).toHaveBeenCalledWith('/psychologist');
+  });
+
+  it('sends a patient to the patient area by default', () => {
+    const fixture = setup();
+
+    fillAndSubmit(fixture, 'rita@clinic.test', 'rita-dev-password');
+    httpMock.expectOne('/api/v1/auth/login').flush({ accessToken: fakeJwt({ role: 'PATIENT' }), expiresAt: '' });
+
+    expect(navigateByUrl).toHaveBeenCalledWith('/patient');
   });
 
   it('goes back to the page the user originally wanted', () => {
-    const fixture = setup('/account?tab=profile');
+    const fixture = setup('/psychologist?tab=today');
 
     fillAndSubmit(fixture, 'ana@clinic.test', 'ana-dev-password');
     httpMock.expectOne('/api/v1/auth/login').flush({ accessToken: fakeJwt(), expiresAt: '' });
 
-    expect(navigateByUrl).toHaveBeenCalledWith('/account?tab=profile');
+    expect(navigateByUrl).toHaveBeenCalledWith('/psychologist?tab=today');
   });
 
   it('ignores a returnUrl pointing to another site (open redirect)', () => {
@@ -79,7 +88,7 @@ describe('Login', () => {
     fillAndSubmit(fixture, 'ana@clinic.test', 'ana-dev-password');
     httpMock.expectOne('/api/v1/auth/login').flush({ accessToken: fakeJwt(), expiresAt: '' });
 
-    expect(navigateByUrl).toHaveBeenCalledWith('/account');
+    expect(navigateByUrl).toHaveBeenCalledWith('/psychologist'); // fake token's default role
   });
 
   it('shows a message when the credentials are wrong', () => {

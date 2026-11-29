@@ -43,6 +43,16 @@ export class AuthService {
       );
   }
 
+  /** New patients only: the backend always creates a PATIENT account. */
+  register(fullName: string, email: string, password: string): Observable<CurrentUser> {
+    return this.http
+      .post<TokenResponse>('/api/v1/auth/register', { fullName, email, password })
+      .pipe(
+        tap((res) => this.setToken(res.accessToken)),
+        map(() => this.currentUser()!),
+      );
+  }
+
   logout(): void {
     clearTimeout(this.expiryTimer);
     this._token.set(null);

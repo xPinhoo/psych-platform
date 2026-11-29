@@ -21,8 +21,10 @@ describe('App', () => {
     expect(render().querySelector('.brand')?.textContent).toContain('Psych Platform');
   });
 
-  it('shows a "Log in" link when logged out', () => {
-    expect(render().querySelector('.user-nav')?.textContent).toContain('Log in');
+  it('shows "Register" and "Log in" links when logged out', () => {
+    const nav = render().querySelector('.user-nav')?.textContent;
+    expect(nav).toContain('Register');
+    expect(nav).toContain('Log in');
   });
 
   it('shows the user email and "Log out" when logged in', () => {
@@ -32,5 +34,11 @@ describe('App', () => {
 
     expect(nav).toContain('ana@clinic.test');
     expect(nav).toContain('Log out');
+  });
+
+  it("links the user's email to their own area", () => {
+    localStorage.setItem('psych.accessToken', fakeJwt({ role: 'PATIENT' }));
+
+    expect(render().querySelector('.user-email')?.getAttribute('href')).toBe('/patient');
   });
 });

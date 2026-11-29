@@ -28,6 +28,18 @@ describe('AuthService', () => {
     expect(localStorage.getItem('psych.accessToken')).toBe(token);
   });
 
+  it('registers a patient and logs them in', () => {
+    const auth = TestBed.inject(AuthService);
+    const http = TestBed.inject(HttpTestingController);
+
+    auth.register('Rita Costa', 'rita@clinic.test', 'a-long-password').subscribe();
+    const req = http.expectOne('/api/v1/auth/register');
+    expect(req.request.body).toEqual({ fullName: 'Rita Costa', email: 'rita@clinic.test', password: 'a-long-password' });
+    req.flush({ accessToken: fakeJwt({ role: 'PATIENT' }), expiresAt: '' });
+
+    expect(auth.currentUser()?.role).toBe('PATIENT');
+  });
+
   it('restores a valid token from storage after a page refresh', () => {
     localStorage.setItem('psych.accessToken', fakeJwt({ email: 'rita@clinic.test', role: 'PATIENT' }));
 

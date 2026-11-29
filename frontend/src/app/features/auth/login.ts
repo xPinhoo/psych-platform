@@ -1,12 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { homeFor } from '../../core/auth/role-home';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
@@ -33,7 +34,7 @@ export class Login {
 
     const { email, password } = this.form.getRawValue();
     this.auth.login(email, password).subscribe({
-      next: () => this.router.navigateByUrl(this.safeReturnUrl()),
+      next: (user) => this.router.navigateByUrl(this.safeReturnUrl() ?? homeFor(user.role)),
       error: (err: unknown) => {
         this.submitting.set(false);
         this.serverError.set(
@@ -49,9 +50,10 @@ export class Login {
    * Only follow returnUrl if it's a path inside this app. Otherwise a link like
    * /login?returnUrl=https://evil.example would send users to a phishing site after
    * a real login (an "open redirect").
+   * Returns null when there's no usable returnUrl: the caller then uses the user's own area.
    */
-  private safeReturnUrl(): string {
+  private safeReturnUrl(): string | null {
     const url = this.route.snapshot.queryParamMap.get('returnUrl');
-    return url && url.startsWith('/') && !url.startsWith('//') ? url : '/account';
+    return url && url.startsWith('/') && !url.startsWith('//') ? url : null;
   }
 }
