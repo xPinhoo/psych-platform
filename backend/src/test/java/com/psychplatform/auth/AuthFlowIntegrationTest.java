@@ -84,12 +84,50 @@ class AuthFlowIntegrationTest {
                 .andExpect(status().isConflict());
     }
 
+    @Test
+    void adminCreatesPsychologistWhoCanThenLogIn() throws Exception {
+        String email = "psy-" + System.nanoTime() + "@clinic.test";
+
+        mvc.perform(post("/api/v1/admin/psychologists")
+                        .header("Authorization", "Bearer " + login("admin@clinic.test", "admin-dev-password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"fullName": "Tiago Moreira", "specialty": "Trauma and PTSD",
+                                 "email": "%s", "password": "tiago-dev-password"}
+                                """.formatted(email)))
+                .andExpect(status().isCreated());
+
+        // Shows up in the public team list...
+        mvc.perform(get("/api/v1/psychologists"))
+                .andExpect(jsonPath("$[?(@.fullName == 'Tiago Moreira')]").exists());
+
+        // ...and can log in and open their own dashboard.
+        mvc.perform(get("/api/v1/psychologist/dashboard")
+                        .header("Authorization", "Bearer " + login(email, "tiago-dev-password")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fullName").value("Tiago Moreira"));
+    }
+
+    @Test
+    void psychologistCannotCreatePsychologists() throws Exception {
+        mvc.perform(post("/api/v1/admin/psychologists")
+                        .header("Authorization", "Bearer " + loginAsAna())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+    }
+
     private String loginAsAna() throws Exception {
+        return login("ana@clinic.test", "ana-dev-password");
+    }
+
+    private String login(String email, String password) throws Exception {
         String body = mvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"email": "ana@clinic.test", "password": "ana-dev-password"}
-                                """))
+                                {"email": "%s", "password": "%s"}
+                                """.formatted(email, password)))
+                .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         return JsonPath.read(body, "$.accessToken");
     }

@@ -60,6 +60,10 @@ public class AppUser {
         return user;
     }
 
+    public static AppUser psychologist(String email, String passwordHash, Long psychologistId) {
+        return new AppUser(email, passwordHash, Role.PSYCHOLOGIST, psychologistId);
+    }
+
     public Long getPatientId() {
         return patientId;
     }

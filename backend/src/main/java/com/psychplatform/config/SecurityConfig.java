@@ -71,6 +71,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/register").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/psychologists/**").permitAll()
                         .requestMatchers("/actuator/health/**", "/error").permitAll()
+                        // Role areas are ALSO checked here, before the request reaches Spring MVC.
+                        // @PreAuthorize alone runs after @Valid, so a non-admin posting a bad body
+                        // would get a 400 listing the admin API's fields instead of a 403.
+                        .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/v1/psychologist/**").hasRole("PSYCHOLOGIST")
                         .anyRequest().authenticated())
                 // Validate "Authorization: Bearer <jwt>" on every request using the JwtDecoder below.
                 // A present-but-bad token (expired, tampered) also goes through our 401 handler.

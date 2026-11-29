@@ -90,20 +90,20 @@ Acceptance criteria:
 - [x] A user who opens the other role's URL is redirected to their own area.
 - [x] A `/register` page for new patients (uses story 2.3).
 
-## Story 2.6: Clinic admin adds psychologists
+## Story 2.6: Clinic admin adds psychologists, done
 
 **As a** clinic admin
 **I want to** create accounts for the clinic's psychologists
 **So that** psychologists never sign up through the public patient registration.
 
 Acceptance criteria:
-- [ ] A seeded dev admin account (`admin@clinic.test`, role `ADMIN`) via a Flyway migration.
-- [ ] `POST /api/v1/admin/psychologists` (ADMIN only) with `{ fullName, specialty, bio, email, password }`
+- [x] A seeded dev admin account (`admin@clinic.test`, role `ADMIN`) via a Flyway migration.
+- [x] `POST /api/v1/admin/psychologists` (ADMIN only) with `{ fullName, specialty, bio, email, password }`
       creates the psychologist profile and its PSYCHOLOGIST login in one transaction → `201`.
-- [ ] Same validation and `409` rules as patient registration; non-admins get `403`.
-- [ ] The new psychologist appears in the public team list and can log in.
-- [ ] Angular admin area: a list of psychologists and an "Add psychologist" form with field errors.
-- [ ] Tests for the endpoint (201/400/403/409) and the admin form.
+- [x] Same validation and `409` rules as patient registration; non-admins get `403`.
+- [x] The new psychologist appears in the public team list and can log in.
+- [x] Angular admin area: a list of psychologists and an "Add psychologist" form with field errors.
+- [x] Tests for the endpoint (201/400/403/409) and the admin form.
 
 Design note: public registration (`/auth/register`) always creates a PATIENT and the request has no
 `role` field, so it can never be used to create staff accounts (avoids "mass assignment").

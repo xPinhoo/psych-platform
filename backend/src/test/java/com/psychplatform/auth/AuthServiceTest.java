@@ -34,7 +34,7 @@ class AuthServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new AuthService(users, patients, encoder, tokenService);
+        service = new AuthService(users, patients, new AccountService(users, encoder), encoder, tokenService);
         ana = new AppUser("ana@clinic.test", encoder.encode("correct-password"), Role.PSYCHOLOGIST, 1L);
     }
 

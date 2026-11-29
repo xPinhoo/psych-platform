@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { homeFor } from '../../core/auth/role-home';
+import { fieldError } from '../../core/forms/field-error';
 import { applyServerFieldErrors, asProblem } from '../../core/http/problem';
 
 /** Public sign-up for new patients. Psychologists are created by the clinic admin (story 2.6). */
@@ -54,17 +55,7 @@ export class Register {
     });
   }
 
-  /** One message per field: the first failing rule wins. */
   protected errorFor(field: 'fullName' | 'email' | 'password'): string | null {
-    const c = this.form.controls[field];
-    if (!c.touched || !c.errors) {
-      return null;
-    }
-    if (c.errors['server']) return c.errors['server'];
-    if (c.errors['required']) return 'This field is required.';
-    if (c.errors['email']) return 'Enter a valid email.';
-    if (c.errors['minlength']) return 'Use at least 10 characters.';
-    if (c.errors['maxlength']) return 'This is too long.';
-    return 'Invalid value.';
+    return fieldError(this.form.controls[field]);
   }
 }

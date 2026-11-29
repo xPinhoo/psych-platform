@@ -34,11 +34,14 @@ cd backend && ./mvnw spring-boot:run # API on http://localhost:8080
 cd frontend && npm start             # UI on http://localhost:4200 (proxies /api to 8080)
 ```
 
-Dev login (seeded by Flyway V3, local only):
+Dev logins (seeded by Flyway, local only):
 
 | Email | Password | Role |
 |---|---|---|
 | ana@clinic.test | ana-dev-password | PSYCHOLOGIST |
+| admin@clinic.test | admin-dev-password | ADMIN |
+
+Patients sign up themselves at `/register`; psychologists are added by the admin.
 
 Useful URLs:
 
@@ -56,7 +59,7 @@ cd frontend && npx ng test --watch=false
 ## Roadmap
 
 1. **Foundation**: repo, CI, first vertical slice (public team page). Done.
-2. **Auth**: Spring Security + JWT, roles ADMIN / PSYCHOLOGIST / PATIENT, Angular route guards.
+2. **Auth**: Spring Security + JWT, roles ADMIN / PSYCHOLOGIST / PATIENT, Angular route guards. Done.
 3. **Scheduling**: availability, calendar, booking (with double-booking prevention).
 4. **Clinical**: session notes in MongoDB, audit log, patient history.
 5. **Patient portal**: upcoming appointments, payment history, cancelling or rescheduling.
