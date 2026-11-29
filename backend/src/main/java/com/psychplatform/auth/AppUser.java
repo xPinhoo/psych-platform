@@ -34,6 +34,10 @@ public class AppUser {
     @Column(name = "psychologist_id")
     private Long psychologistId;
 
+    /** Only set for PATIENT accounts. */
+    @Column(name = "patient_id")
+    private Long patientId;
+
     /** Filled by the database default (now()), so Hibernate never writes it. */
     @Column(name = "created_at", insertable = false, updatable = false)
     private Instant createdAt;
@@ -47,6 +51,17 @@ public class AppUser {
         this.passwordHash = passwordHash;
         this.role = role;
         this.psychologistId = psychologistId;
+    }
+
+    /** Factory method: the name says what kind of account this is, and the role can't be wrong. */
+    public static AppUser patient(String email, String passwordHash, Long patientId) {
+        var user = new AppUser(email, passwordHash, Role.PATIENT, null);
+        user.patientId = patientId;
+        return user;
+    }
+
+    public Long getPatientId() {
+        return patientId;
     }
 
     public Long getId() {

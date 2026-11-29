@@ -11,6 +11,11 @@ spring:
       ddl-auto: validate   # Flyway owns the schema; Hibernate only checks it matches
   mongodb:
     uri: ${MONGO_URI:mongodb://localhost:27017/psych}
+  web:
+    # API messages (e.g. validation errors) are always English, whatever the server's OS
+    # language is. Translating them is the frontend's job.
+    locale: en
+    locale-resolver: fixed
 
 management:
   endpoints:

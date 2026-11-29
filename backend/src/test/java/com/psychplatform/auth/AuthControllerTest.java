@@ -85,4 +85,44 @@ class AuthControllerTest {
         mvc.perform(get("/api/v1/auth/me"))
                 .andExpect(status().isUnauthorized());
     }
+
+    @Test
+    void register_returns201WithToken() throws Exception {
+        when(authService.registerPatient(any())).thenReturn(
+                new TokenResponse("new.patient.token", Instant.parse("2026-01-01T10:00:00Z")));
+
+        mvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"fullName": "Rita Costa", "email": "rita@example.test", "password": "a-long-password"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.accessToken").value("new.patient.token"));
+    }
+
+    @Test
+    void register_withInvalidFields_returns400WithFieldErrors() throws Exception {
+        mvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"fullName": "Rita", "email": "not-an-email", "password": "short"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.email").exists())
+                .andExpect(jsonPath("$.errors.password").value("must be between 10 and 72 characters"))
+                .andExpect(jsonPath("$.errors.fullName").doesNotExist());
+    }
+
+    @Test
+    void register_withTakenEmail_returns409() throws Exception {
+        when(authService.registerPatient(any())).thenThrow(new EmailAlreadyUsedException());
+
+        mvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"fullName": "Rita Costa", "email": "ana@clinic.test", "password": "a-long-password"}
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("An account with this email already exists"));
+    }
 }

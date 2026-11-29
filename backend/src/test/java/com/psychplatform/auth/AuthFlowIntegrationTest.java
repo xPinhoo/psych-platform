@@ -58,6 +58,32 @@ class AuthFlowIntegrationTest {
                 .andExpect(jsonPath("$.fullName").value("Ana Ribeiro"));
     }
 
+    @Test
+    void newPatientCanRegisterButCannotOpenPsychologistDashboard() throws Exception {
+        String email = "patient-" + System.nanoTime() + "@example.test"; // unique: the test DB is shared
+        String body = mvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"fullName": "Rita Costa", "email": "%s", "password": "a-long-password"}
+                                """.formatted(email)))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String token = JsonPath.read(body, "$.accessToken");
+
+        mvc.perform(get("/api/v1/auth/me").header("Authorization", "Bearer " + token))
+                .andExpect(jsonPath("$.role").value("PATIENT"));
+        mvc.perform(get("/api/v1/psychologist/dashboard").header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden());
+
+        // Same email again (different case) → 409
+        mvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"fullName": "Someone Else", "email": "%s", "password": "a-long-password"}
+                                """.formatted(email.toUpperCase())))
+                .andExpect(status().isConflict());
+    }
+
     private String loginAsAna() throws Exception {
         String body = mvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)

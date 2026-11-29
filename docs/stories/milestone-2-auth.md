@@ -49,18 +49,18 @@ Acceptance criteria:
 - [x] A user with the wrong role gets `403`; a request without a token gets `401`. Both return problem+json.
 - [x] MockMvc tests cover 200, 401 and 403 for that endpoint.
 
-## Story 2.3: New patient signs up
+## Story 2.3: New patient signs up, done
 
 **As a** new patient
 **I want to** create an account
 **So that** I can book my first appointment online.
 
 Acceptance criteria:
-- [ ] `POST /api/v1/auth/register` with `{ fullName, email, password }` creates a `PATIENT` user.
-- [ ] Validation: valid email format, password at least 10 characters → `400` with field errors otherwise.
-- [ ] Email already used → `409 Conflict`.
-- [ ] A `patient` table (V4) holds patient details; `app_user.patient_id` links to it.
-- [ ] Tests for success, validation error and duplicate email.
+- [x] `POST /api/v1/auth/register` with `{ fullName, email, password }` creates a `PATIENT` user.
+- [x] Validation: valid email format, password at least 10 characters → `400` with field errors otherwise.
+- [x] Email already used → `409 Conflict`.
+- [x] A `patient` table (V4) holds patient details; `app_user.patient_id` links to it.
+- [x] Tests for success, validation error and duplicate email.
 
 ## Story 2.4: Log in from the Angular app
 
